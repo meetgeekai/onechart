@@ -73,13 +73,18 @@ env:
 {{- if .Values.lifecycle }}
 lifecycle:
   {{- if .Values.lifecycle.preStop }}
-  {{- $command := .Values.lifecycle.preStop.exec.command }}
   preStop:
+    {{- if .Values.lifecycle.preStop.sleep }}
+    # Built in sleep, works in images without a shell.
+    sleep:
+      seconds: {{ .Values.lifecycle.preStop.sleep }}
+    {{- else }}
     exec:
       command:
       - /bin/sh
       - -c
-      - {{ $command }}
+      - {{ .Values.lifecycle.preStop.exec.command }}
+    {{- end }}
   {{- else }}
   postStart:
     exec:
